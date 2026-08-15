@@ -1,0 +1,27 @@
+# Docker context ignore patterns
+.git
+.github
+.vscode
+.idea
+venv/
+env/
+ENV/
+frontend/node_modules/
+frontend/build/
+**/__pycache__
+**/*.pyc
+**/*.pyo
+**/*.pyd
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+*.log
+*.tmp
+*.zip
+*.tar.gz
+.DS_Store
+Thumbs.db
+demo_video.mp4
+software_project_report.pdf
+HR_Fresher_Interview_Question_Bank_25.pdf

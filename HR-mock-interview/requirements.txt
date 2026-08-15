@@ -1,0 +1,28 @@
+# Web framework
+fastapi==0.111.0
+uvicorn[standard]==0.29.0
+python-multipart==0.0.9
+
+# Computer Vision
+mediapipe>=0.10.30
+opencv-python-headless>=4.9.0
+numpy>=1.26.0
+
+# Audio / Speech
+openai-whisper
+soundfile
+pydub
+librosa
+
+# LLM
+openai
+groq
+google-generativeai
+anthropic
+python-dotenv
+
+# Utilities
+imageio-ffmpeg
+pyttsx3
+kokoro-onnx
+

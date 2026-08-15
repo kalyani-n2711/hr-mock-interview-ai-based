@@ -1,0 +1,268 @@
+Total slides: 20
+
+=== SLIDE 1 ===
+
+MockMate AI – Unified Interview Analyzer
+AI-Based Audio-Video Mock Interview Analysis System
+
+Domain: Artificial Intelligence, Computer Vision, Speech Processing, Natural Language Processing
+Developed By: Kalyani Agarwal (Roll No: 242114)  &  Sriyansh (Roll No: 24040)
+Project Type: B.Tech Summer Internship Project Presentation 2026
+Department: Department of Artificial Intelligence, Amrita School of AI
+Institution: Amrita Vishwa Vidyapeetham, Faridabad
+Project Guides: Avishek Rauniyar  &  Guru Ashwini Dath
+Dean of Department: Dr. Kamal Bijlani
+Academic Year: 2026 – 2027
+
+=== SLIDE 2 ===
+1. Introduction
+
+Slide 2
+•  Career Gateway: Interview performance is the critical determinant for student job placements, internships, and professional career transitions.
+•  Importance of Preparation: Regular mock interview practice builds candidate confidence, refines communication clarity, and reduces interview anxiety.
+•  Peer-Based Limitations: Traditional practice relies on human peers or mentors, leading to subjective feedback, scheduling delays, and inconsistent evaluation criteria.
+•  Automated AI Assessment: MockMate AI introduces automated multi-modal analysis to provide objective, standardized, and instant evaluation.
+•  Holistic Feedback: Evaluates candidates across verbal articulation, non-verbal body language, facial posture, and structured response quality.
+•  Accessible Solution: Delivers an accessible, on-demand interview coach suitable for academic institutions and self-paced student preparation.
+
+=== SLIDE 3 ===
+2. Problem Statement
+
+Slide 3
+•  Lack of Objective Feedback: Human evaluation suffers from subjective bias and lacks quantitative behavioral metrics.
+•  No Body Language Analysis: Existing basic prep tools only analyze text, completely ignoring eye contact, posture, and facial gestures.
+•  Limited Speech Acoustics: Standard transcription services overlook speech pace (WPM), pitch variations, and filler word frequency.
+•  Cloud Privacy Risks: Commercial SaaS tools upload private audio-video recordings to external third-party servers.
+•  Single AI Provider Lock-In: Heavy dependency on a single cloud LLM API creates service vulnerability and recurring costs.
+
+=== SLIDE 4 ===
+3. Motivation
+
+Slide 4
+•  Affordable Interview Practice: Provide students with a zero-cost, unlimited interview practice platform without expensive coaching fees or subscription paywalls.
+•  Instant Multi-Modal AI Feedback: Deliver immediate multi-dimensional analysis spanning speech, vision, and content within seconds of completing an answer.
+•  Verbal & Non-Verbal Synergy: Combine speech recognition with computer vision to measure both what the candidate says and how they present themselves.
+•  Complete Privacy Protection: Execute speech-to-text, voice synthesis, and vision processing locally on the user's device to safeguard personal interview data.
+•  Democratizing Placement Prep: Empower students from all technical backgrounds with an intelligent, self-contained AI interview coaching tool.
+
+=== SLIDE 5 ===
+4. Objectives
+
+Slide 5
+•  Build Offline-First System: Develop a local-first interview analysis platform running on standard consumer hardware without mandatory cloud connection.
+•  Local Speech Recognition: Implement OpenAI Whisper ASR for offline audio transcription, filler word detection, and vocal clarity scoring.
+•  Computer Vision Analytics: Integrate MediaPipe facial mesh and pose detection for real-time tracking of eye contact, head pose, and posture alignment.
+•  Multi-LLM Evaluation: Construct a flexible answer evaluation engine supporting OpenAI, Gemini, Anthropic, Groq, and local Ollama instances.
+•  Structured Feedback Reports: Generate detailed performance reports incorporating STAR methodology scoring, strengths, and actionable improvement tips.
+•  Session History Persistence: Maintain a structured local JSON database allowing users to store, review, and track past interview progress over time.
+
+=== SLIDE 6 ===
+5. Proposed Solution Overview
+
+Slide 6
+Candidate / User
+→
+Question Gen / TTS(Kokoro ONNX)
+→
+Audio-VideoRecording
+→
+Speech Recognition(Whisper ASR)
+→
+Vision Processing(MediaPipe CV)
+→
+LLM Evaluation(STAR Analysis)
+→
+PerformanceDashboard
+•  Unified Processing Pipeline: Combines neural voice synthesis, audio extraction, computer vision, and NLP into an end-to-end automated workflow.
+•  Offline Voice Prompting: Kokoro TTS synthesizes natural interviewer voice prompts locally without relying on external cloud voice endpoints.
+•  Dual Feature Extraction: Processes speech acoustics (Whisper) and visual landmarks (MediaPipe) in parallel following answer submission.
+•  Multi-Provider Intelligence: Routes transcribed answers and visual metrics to candidate's choice of cloud or local LLM for STAR feedback.
+•  Actionable Output: Renders holistic scores, eye contact timelines, posture stability graphs, and qualitative recommendations in a single dashboard.
+
+=== SLIDE 7 ===
+6. System Architecture
+
+Slide 7
+FRONTEND LAYER
+------------------------------------
+• React 18 Single Page App
+• Webcam & Audio Recorder
+• Interactive Dashboard
+• Session History Viewer
+• LLM Config Control Panel
+BACKEND GATEWAY
+------------------------------------
+• FastAPI REST Router
+• Audio Processing Router
+• Vision Feature Extractor
+• Multi-LLM Evaluator Engine
+• JSON Data Persistence
+AI & ML MODELS
+------------------------------------
+• Whisper ASR (Speech-to-Text)
+• MediaPipe (Pose & Face Mesh)
+• Kokoro ONNX (Offline TTS)
+• OpenAI / Gemini / Groq / Anthropic
+• Ollama (Local LLM Instance)
+STORAGE LAYER
+------------------------------------
+• Local JSON Session Files
+• Audio/Video Temp Storage
+• Cached Kokoro ONNX Models
+• Environment Config (.env)
+• Zero Cloud DB Dependency
+
+=== SLIDE 8 ===
+7. Technology Stack
+
+Slide 8
+Technology / Tool | Purpose & System Functionality
+Python 3.10+ | Core backend programming, ML pipeline orchestration, and data processing
+FastAPI | High-performance asynchronous REST API framework for frontend-backend integration
+React 18 & TypeScript | Dynamic, responsive user interface and interactive dashboard state management
+OpenCV & MediaPipe | Real-time video frame decoding, 3D facial mesh, gaze tracking, and posture analysis
+OpenAI Whisper | Local automatic speech recognition (ASR), word-level confidence scoring, and WPM timing
+Kokoro ONNX v1.0 | Offline neural text-to-speech voice synthesis for question narration without cloud APIs
+FFmpeg & Librosa | Audio extraction from video containers, acoustic resampling, pitch analysis, and noise processing
+OpenAI / Gemini / Groq / Anthropic | Cloud Large Language Model APIs for deep natural language answer evaluation
+Ollama (Local LLM) | Fully offline LLM execution host for privacy-focused, zero-cloud answer evaluation
+Docker & Docker Compose | Containerized application packaging, deployment reproducibility, and service isolation
+
+=== SLIDE 9 ===
+8. Speech Processing Module
+
+Slide 9
+Audio Extraction(FFmpeg)
+Noise Normalization(Librosa)
+Whisper ASR(Local STT)
+Acoustic Metric(WPM & Fillers)
+LLM STAREvaluation
+•  Audio Extraction Pipeline: Extracts raw 16kHz mono PCM audio streams from recorded MP4/WebM video containers using FFmpeg.
+•  Local Whisper ASR: Leverages OpenAI Whisper (base/small models) to perform offline speech-to-text conversion with high transcription accuracy.
+•  Acoustic Feature Analysis: Calculates speaking pace in Words Per Minute (WPM), pitch stability, and spectral volume dynamics using Librosa.
+•  Filler Word Detection: Detects spoken hesitations and filler phrases ('um', 'uh', 'like', 'you know') to compute a vocal clarity score.
+•  Privacy & Security: Performs 100% of speech processing on the local CPU/GPU, ensuring audio files never cross network boundaries.
+
+=== SLIDE 10 ===
+9. Computer Vision Module
+
+Slide 10
+Video Frame Decoding(OpenCV)
+MediaPipe Face Mesh(468 Landmarks)
+Eye Gaze & Head Pose(Pitch/Yaw/Roll)
+Posture & Gestures(Pose Landmarks)
+Temporal StabilityAggregation
+•  Facial Landmark Tracking: Maps 468 3D facial mesh points per frame using MediaPipe Face Mesh to evaluate facial stability and expressions.
+•  Eye Contact Detection: Calculates eye gaze direction vectors relative to the webcam optical axis to measure candidate eye contact percentage.
+•  Head Pose Estimation: Computes 3D head rotation angles (Pitch, Yaw, Roll) to identify excessive head tilt or camera avoidance.
+•  Posture & Torso Stability: Tracks shoulder landmark inclination and torso displacement to score upright posture and body composure.
+•  Hand Gesture Analysis: Monitors upper-body gesture frequency to distinguish expressive non-verbal communication from nervous fidgeting.
+
+=== SLIDE 11 ===
+10. AI Evaluation Module
+
+Slide 11
+•  Multi-LLM Architecture: Unified routing engine supporting commercial providers (OpenAI GPT-4o, Google Gemini 1.5, Anthropic Claude 3.5, Groq Llama 3) and local Ollama.
+•  Dynamic Failover System: Automatically attempts evaluation via alternative configured providers if the active API key fails or network disconnects.
+•  Evaluation Input Structure: Passes the target question, Whisper transcript, speaking pace (WPM), filler count, and visual stability scores to the LLM.
+•  STAR Methodology Scoring: Evaluates candidate responses based on Situation, Task, Action, and Result principles, providing breakdown scores for each stage.
+•  Comprehensive Output Metrics: Generates an overall numerical score (0-100), key strengths, constructive weaknesses, and actionable improvement tips.
+
+=== SLIDE 12 ===
+11. Dashboard and User Interface
+
+Slide 12
+•  Overall Score Overview: Prominently displays aggregated overall score, audio quality score, and video posture score.
+•  Eye Contact & Posture Gauges: Provides quantitative percentage indicators for gaze retention and torso alignment stability.
+•  Temporal Visual Timeline: Graphs frame-by-frame gaze and posture metrics across the duration of the interview answer.
+•  Transcript & Acoustic Display: Highlights filler words within the transcript text and presents WPM speed and vocal clarity metrics.
+•  Actionable STAR Recommendations: Renders structured STAR feedback boxes and qualitative tips for candidate self-improvement.
+
+=== SLIDE 13 ===
+12. Database and Storage
+
+Slide 13
+•  Local JSON Storage Architecture: Session records are persisted as structured JSON documents under the local directory data/sessions/.
+•  Session Data Schema: Stores session UUID, creation timestamp, target role, question prompt, candidate audio-video metadata, and LLM evaluation outputs.
+•  Audio & Vision Metrics Storage: Saves granular metrics including frame-by-frame gaze vectors, posture stability scores, WPM rates, and filler word counts.
+•  Complete History Management: Allows users to browse past sessions, reopen full interactive dashboard reports, or delete session records from the UI.
+•  Privacy & Operational Advantage: Requires zero database server configuration (PostgreSQL/MongoDB), eliminates remote data leakage, and ensures total user data ownership.
+
+=== SLIDE 14 ===
+13. Complete User Workflow
+
+Slide 14
+1. Configure Interview
+Select job role, interview topic, question source, and active LLM evaluation provider.
+2. Question Delivery
+Kokoro ONNX synthesizes the interview question locally and narrates it with natural audio.
+3. Record Answer
+Candidate captures video response using webcam and microphone via React interface.
+4. Parallel Processing
+Whisper transcribes audio locally while MediaPipe analyzes video frames for visual traits.
+5. AI Evaluation
+Selected LLM synthesizes transcript, acoustic data, and vision metrics into STAR feedback.
+6. Report & Tracking
+Interactive performance dashboard is rendered and session data is auto-saved to local history.
+
+=== SLIDE 15 ===
+14. Results and Performance
+
+Slide 15
+System Module / Task | Performance Metric | Measured Benchmark Value
+Whisper ASR Transcription | Processing Latency (30s Audio) | 1.2 – 2.5 seconds
+MediaPipe Video CV Analysis | Frame Processing Rate | 25 – 30 Frames / Second
+Kokoro ONNX Voice Synthesis | Audio Generation Latency | 0.4 – 0.8 seconds / sentence
+Multi-LLM Answer Evaluation | API Response Latency | 1.5 – 3.5 seconds
+End-to-End Session Pipeline | Total Response Processing | 3.5 – 6.5 seconds
+•  High Transcription Accuracy: Whisper ASR achieves >95% accuracy on standard english interview responses with low word error rate.
+•  Real-Time Vision Performance: MediaPipe achieves smooth 30 FPS visual feature extraction on consumer dual-core and quad-core CPUs.
+•  Robust Fallback Reliability: Rule-based scoring engine guarantees evaluation report generation even during complete internet outages.
+
+=== SLIDE 16 ===
+15. Advantages
+
+Slide 16
+•  Privacy-Preserving Architecture: Sensitive audio recordings, video frames, and interview transcripts remain 100% local on user device.
+•  Full Offline Capability: Core speech transcription, TTS voice generation, and vision analysis execute without internet connectivity.
+•  Flexible Multi-Model Support: Allows seamless switching between commercial cloud APIs (OpenAI, Gemini) and local Ollama instances.
+•  Holistic Behavioral Analysis: Evaluates candidate communication comprehensively by combining speech acoustics, body language, and text quality.
+•  Zero Deployment Hosting Costs: Runs locally on consumer laptops without requiring expensive server infrastructure or database hosting.
+•  Modular & Extensible Architecture: Decoupled service modules allow easy upgrading or swapping of individual speech, vision, or LLM engines.
+
+=== SLIDE 17 ===
+16. Limitations
+
+Slide 17
+•  CPU Dependency & Processing Load: Simultaneous video landmark extraction and Whisper speech transcription require significant CPU resources.
+•  Latency on Older Hardware: Legacy dual-core processors exhibit noticeable processing latency during Whisper model speech transcription.
+•  Lighting & Camera Sensitivity: Sub-optimal room illumination or low-resolution webcams degrade MediaPipe facial mesh and gaze vector accuracy.
+•  Memory Footprint for Local LLMs: Hosting local LLMs via Ollama (e.g., Llama-3 8B) requires 8GB+ of available system memory.
+•  Model Asset Download Size: Initial application setup requires downloading ONNX voice weights and Whisper model files (~500MB).
+
+=== SLIDE 18 ===
+17. Future Scope
+
+Slide 18
+•  Micro-Emotion & Stress Detection: Integrate Action Unit (AU) tracking to measure micro-expressions, anxiety levels, and emotional composure.
+•  Resume-Based Question Generation: Implement PDF resume parsing to dynamically generate tailored technical and behavioral questions.
+•  Multi-Language & Accent Support: Expand Whisper ASR and Kokoro TTS models to evaluate non-English interviews and regional accents.
+•  Real-Time Audio-Visual Coaching: Provide live feedback alerts during response delivery when eye contact drops or speaking speed becomes too fast.
+•  Mobile & Cross-Platform App: Develop lightweight mobile applications for Android and iOS utilizing ONNX Runtime Mobile execution.
+
+=== SLIDE 19 ===
+18. Conclusion
+
+Slide 19
+•  Unified Platform Success: MockMate AI successfully integrates Computer Vision, Speech Processing, NLP, and LLMs into a unified interview analyzer.
+•  Solves Core Industry Gaps: Eliminates high coaching expenses, peer availability friction, and data privacy risks of cloud interview software.
+•  Validated Technical Performance: Achieves real-time 30 FPS video tracking, fast local speech transcription, and comprehensive STAR feedback.
+•  Academic & Practical Value: Demonstrates robust software engineering principles suitable for university placement preparation and industrial self-training.
+•  Scalable Production Foundation: Provides a production-ready baseline for local-first, privacy-respecting artificial intelligence applications.
+
+=== SLIDE 20 ===
+
+Thank You!
+Questions & Discussion
+MockMate AI – Unified Interview Analyzer
+Department of Artificial Intelligence | Amrita School of AI, Amrita Vishwa Vidyapeetham

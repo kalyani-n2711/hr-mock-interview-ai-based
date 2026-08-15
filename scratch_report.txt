@@ -1,0 +1,1254 @@
+=== PAGE 1 ===
+1 
+ 
+MockMate AI — Unified Interview Analyzer 
+Software Engineering Project Report & Architecture 
+Specifications 
+ 
+  
+1. Cover Page 
+PROJECT TITLE: 
+MockMate AI — AI Interview Coach: Audio-Video Mock Interview Analyzer for 
+Students   
+DOMAIN: 
+Artificial Intelligence, Computer Vision, Speech Processing, and Natural Language 
+Processing 
+  
+SUBMITTED FOR: 
+B.Tech Summer Internship 2026 By Amrita School of AI 
+DEVELOPED BY: 
+Kalyani Agarwal (242114) and Sriyansh(24040) 
+Academic Year: 2026 
+ 
+ 
+ 
+  
+
+
+=== PAGE 2 ===
+2 
+ 
+2. Certificate 
+DEPARTMENT OF ARTFICIAL INTELLIGENCE  
+This is to certify that the project report entitled "MockMate AI — Unified Interview 
+Analyzer" is a bonafide record of work carried out by the engineering group under our 
+supervision and guidance.  
+  
+Internal Guide 
+Avinash Rauniyar and Guru Ashwini Dath 
+  
+Dean of Department 
+Dr. Kamal Bijlani 
+  
+ 
+  
+3. Acknowledgement 
+We express our deep gratitude to our project coordinator, mentors, and the open-source 
+community for providing the underlying frameworks—FastAPI, React, MediaPipe, Whisper, 
+and the Kokoro TTS engine. Their guidance and resources were instrumental in resolving 
+technical bottlenecks, specifically around CPU-efficient real-time processing and cross-origin 
+communication. 
+  
+ 
+  
+4. Abstract 
+Traditional mock interview training relies either on human peer review, which is subjective 
+and slow, or commercial SaaS tools, which pose privacy risks by uploading video and audio 
+data to third-party servers. This report presents MockMate AI, an offline-first, privacy-
+respecting, unified interview analyzer.  
+  
+MockMate AI runs local neural Text-to-Speech (TTS) using the Kokoro-ONNX model to 
+synthesize interviewer voices offline and local Speech-to-Text (STT) using OpenAI Whisper 
+to transcribe user responses. A multi-stage Computer Vision (CV) pipeline built on 
+MediaPipe and OpenCV extracts visual features from user recordings, analyzing facial 
+expressions, posture stability, hand gestures, and eye contact. The transcribed text is 
+evaluated using a configurable LLM backend supporting OpenAI, Groq, Gemini, Anthropic, 
+and local Ollama instances. A hybrid rules-based fallback system ensures continuity in 
+offline or network-limited environments.  
+
+=== PAGE 3 ===
+3 
+ 
+  
+The finalized analysis is rendered in a unified dashboard presenting qualitative 
+recommendations, visual feedback timelines, and STAR (Situation, Task, Action, Result) 
+structure scoring, all persisted locally to protect user privacy. 
+  
+ 
+  
+5. Keywords 
+● Local Neural Text-to-Speech (TTS) 
+● Computer Vision & Facial Geometry 
+● MediaPipe Gaze & Posture Tracking 
+● Automatic Speech Recognition (ASR) 
+● OpenAI Whisper 
+● Multi-LLM Evaluation 
+● STAR Interview Methodology 
+● Privacy-Preserving AI 
+● FastAPI & React Architectures 
+  
+ 
+  
+6. Table of Contents 
+1. Cover Page 
+2. Certificate 
+3. Acknowledgement 
+4. Abstract 
+5. Keywords 
+6. Table of Contents 
+7. List of Figures 
+8. List of Tables 
+9. Abbreviations 
+10. Introduction 
+11. Literature Survey 
+12. Problem Statement 
+13. Proposed Solution 
+
+=== PAGE 4 ===
+4 
+ 
+14. Functional Requirements 
+15. Non-Functional Requirements 
+16. System Architecture 
+17. Tech Stack 
+18. Project Folder Structure 
+19. Backend Architecture 
+20. Frontend Architecture 
+21. Database Design 
+22. API Documentation 
+23. Machine Learning Module 
+24. Recommendation System 
+25. Security 
+26. Docker Deployment 
+27. User Interface 
+28. Complete User Workflow 
+29. Admin Workflow 
+30. Testing 
+31. Performance Analysis 
+32. Results 
+33. Advantages 
+34. Limitations 
+35. Future Scope 
+36. Project Timeline 
+37. Cost Analysis 
+38. Risk Analysis 
+39. Lessons Learned 
+40. Conclusion 
+41. References 
+42. Appendix 
+  
+ 
+  
+7. List of Figures 
+● Figure 10.1: Gaps in Modern Interview Preparations 
+● Figure 13.1: Core Block Diagram of MockMate AI 
+● Figure 16.1: Unified Component Block Diagram 
+
+=== PAGE 5 ===
+5 
+ 
+● Figure 16.2: User Session Sequence Diagram 
+● Figure 16.3: System Class Diagram 
+● Figure 16.4: Data Flow Diagram (Level 0 and Level 1) 
+● Figure 23.1: MediaPipe Facial Landmark Mapping 
+● Figure 24.1: STAR Method Classification Flow 
+● Figure 27.1: Mockup of Dashboard Interface 
+● Figure 36.1: Gantt Chart of Project Development Phases 
+  
+ 
+  
+8. List of Tables 
+● Table 11.1: Comparative Matrix of Existing Interview Prep Solutions 
+● Table 17.1: Exhaustive Tech Stack Specifications 
+● Table 21.1: Session Persistence Schema (JSON Model) 
+● Table 30.1: Test Case Execution Matrix 
+● Table 31.1: Inference Latency Benchmark on Intel Core i7 CPU 
+● Table 37.1: Annual Cost Breakdown for Cloud vs. Local Execution 
+● Table 38.1: Risk Identification and Mitigation Strategies 
+  
+ 
+  
+9. Abbreviations 
+● API: Application Programming Interface 
+● ASR: Automatic Speech Recognition 
+● CRA: Create React App 
+● CORS: Cross-Origin Resource Sharing 
+● CV: Computer Vision 
+● DFD: Data Flow Diagram 
+● ERD: Entity-Relationship Diagram 
+● FFmpeg: Fast Forward MPEG 
+● FPS: Frames Per Second 
+● HUD: Head-Up Display 
+● JSON: JavaScript Object Notation 
+● LLM: Large Language Model 
+
+=== PAGE 6 ===
+6 
+ 
+● ONNX: Open Neural Network Exchange 
+● STT: Speech-to-Text 
+● TTS: Text-to-Speech 
+● UI/UX: User Interface / User Experience 
+● WAV: Waveform Audio File Format 
+● WPM: Words Per Minute 
+  
+ 
+  
+10. Introduction 
+Background 
+Interview preparation is a critical phase for candidates seeking employment. Traditional 
+training options involve mock interviews with human peers or professional coaches. 
+However, these methods are often constrained by scheduler availability, high costs, and 
+subjective feedback. Automated systems have emerged to solve these constraints, but they 
+present significant drawbacks: cloud-dependent platforms require candidates to upload high-
+definition video recordings of their faces and voices, introducing privacy and data 
+governance concerns. 
+  
+Existing Problems 
+1. Privacy Concerns: Uploading biometric video and voice records to commercial cloud 
+engines. 
+2. Network Dependency: High latency and total failure modes in offline or low-bandwidth 
+environments. 
+3. Monolithic AI Models: Systems locked into single vendors (e.g., only OpenAI) with no 
+capability for local or cost-effective model switching. 
+4. Poor Speech Quality: Use of robotic browser-synthesized voices that reduce the realism 
+of mock interviews. 
+5. No Behavioral Metrics: Traditional platforms analyze speech transcripts but fail to 
+evaluate visual cues (posture, eye contact, hand gestures). 
+  
+Motivation 
+The primary motivation behind MockMate AI is to build a high-performance, privacy-
+respecting, and modular mock interview training platform. By shifting heavy workloads (like 
+neural voice synthesis, face mesh tracking, and speech transcription) to the local edge using 
+ONNX runtime and Whisper, candidates can practice interviews without their data leaving 
+their machine. When external LLMs are utilized for grading, only anonymous text transcripts 
+are processed. 
+
+=== PAGE 7 ===
+7 
+ 
+  
+Objectives 
+● Develop an offline-first system for speech synthesis (TTS) and speech recognition (STT). 
+● Build a real-time computer vision pipeline that scores posture, gaze stability, head pose, 
+and facial expressions without requiring GPU acceleration. 
+● Implement a unified API abstraction layer to switch seamlessly among OpenAI, Groq, 
+Gemini, Anthropic, and local Ollama models. 
+● Build a persistent history dashboard to track performance trends over time. 
+  
+Scope 
+MockMate AI is designed for academic, corporate, and personal training use cases. It 
+functions on consumer-grade hardware (Laptops/PCs with standard webcams and 
+microphones), providing a production-grade experience for university graduates, job-seekers, 
+and corporate recruiters. 
+  
+Benefits 
+● Zero Cloud Storage Overhead: User recordings are processed on the fly and discarded 
+after local analysis. 
+● Biometric Tracking: Tracks body gestures, eye movements, and nervous stability in real 
+time. 
+● Modular Integration: Allows easy upgrades of speech or vision components. 
+  
+Challenges 
+● CPU Bottlenecks: MediaPipe landmark detection and Whisper transcription can saturate 
+CPU cores. This requires frame-skipping and resolution downscaling optimizations. 
+● Cross-Origin Configuration: Configuring dev-server proxies on Windows machines with 
+IPv6 localhost conflicts. 
+  
+ 
+  
+11. Literature Survey 
+Previous Systems 
+Earlier computer vision interview evaluators used convolutional networks trained on custom 
+posture datasets. These systems required heavy GPU dependencies and had poor 
+generalization across different lighting and camera angles. 
+
+=== PAGE 8 ===
+8 
+ 
+  
+Comparison Table 
+  
+Feature / 
+Criteria 
+Monolithic Cloud 
+SaaS (e.g., 
+Interviewer.ai) 
+Traditional 
+Browser Tools 
+**MockMate AI 
+(Proposed)** 
+Data Privacy Low (Data uploaded to 
+cloud) 
+Medium (Client-side 
+script, no save) 
+High (Local 
+processing & storage) 
+TTS Engine Web Speech API 
+(Robotic) 
+Web Speech API 
+(Robotic) 
+Kokoro Neural TTS 
+(High-Fidelity) 
+Visual 
+Analysis 
+Facial expression only None (Text-only) Face, Pose, Hands & 
+Stability 
+Offline 
+Ability 
+None None Partial to Full (via 
+Ollama & Whisper) 
+Grading 
+Model 
+Proprietary black-box Basic keyword 
+matching 
+Multi-LLM & Rules-
+Based Fallback 
+  
+Research Gap 
+Most existing systems focus exclusively on transcribing speech. They ignore body language 
+and facial gestures, which represent over 50% of human communication. Additionally, there 
+is a lack of support for locally run models, creating a high barrier to entry for privacy-
+conscious users. 
+  
+ 
+  
+12. Problem Statement 
+Candidates lack an affordable, automated, and private solution to practice mock interviews. 
+Current software options: 
+1. Fail to evaluate non-verbal communication (body language, posture, eye contact). 
+2. Upload sensitive video recordings to the cloud. 
+3. Lack customizable question banks or local voice synthesis. 
+  
+Goal: Design a local-first system that records candidate answers, performs combined audio-
+visual-text analysis, and outputs a STAR-structured evaluation. 
+  
+
+=== PAGE 9 ===
+9 
+ 
+ 
+  
+13. Proposed Solution 
+MockMate AI is structured into three main blocks: 
+  
+ 
+  
+Working Methodology 
+1. Question Synthesis: The system reads a question using Kokoro Neural TTS. 
+2. Audio-Video Capture: The user records their response via react-webcam. 
+3. Pipeline Processing: 
+○ The video is downscaled to a max dimension of 480px. 
+○ MediaPipe processes the frames, calculating landmarks for the face, posture, and 
+hands. 
+○ FFmpeg extracts the audio track as a 16kHz mono WAV file. 
+○ Whisper transcribes the WAV file. 
+4. Evaluation: The transcript and question are evaluated by the selected LLM provider (or a 
+rules-based fallback system). 
+5. Dashboard Rendering: The scores and timelines are saved as a JSON session file and 
+rendered on the frontend. 
+  
+ 
+  
+
+
+=== PAGE 10 ===
+10 
+ 
+14. Functional Requirements 
+1. Offline Neural Voice Synthesis (TTS) 
+● Purpose: Speak interview questions using a natural, human-like voice. 
+● Input: Question text, voice selection string. 
+● Processing: Synthesize audio buffers using Kokoro ONNX model weights. 
+● Output: Direct audio stream (WAV/MP3). 
+● Validation: Check for valid strings and model file presence. 
+● Edge Cases: Empty text defaults to a fallback prompt. Missing model file returns an error. 
+  
+2. Multi-Stage Visual Tracking (CV) 
+● Purpose: Monitor eye contact, posture alignment, and hand gestures. 
+● Input: Raw recorded MP4 video. 
+● Processing: 
+○ Decode frames via OpenCV. 
+○ Run face, pose, and hand landmark tasks using MediaPipe. 
+○ Apply stability filters. 
+● Output: Frame-by-frame coordinate timelines, anomaly event lists, and an annotated 
+preview video. 
+● Validation: Reject video files without a video stream. 
+● Edge Cases: Poor lighting or user moving out of frame triggers "visibility loss" events. 
+  
+3. Local Whisper Speech Transcription 
+● Purpose: Convert spoken answers to text transcripts. 
+● Input: Mono WAV file (16kHz). 
+● Processing: Process the audio file using the local Whisper model. 
+● Output: Transcription string, confidence score. 
+● Validation: Ensure file size is greater than 1KB. 
+● Edge Cases: Silence returns an empty transcript, triggering the rules-based fallback 
+system. 
+  
+4. Modular LLM Evaluation 
+● Purpose: Analyze the content of the answer. 
+● Input: Question, transcript, LLM configuration parameters. 
+
+=== PAGE 11 ===
+11 
+ 
+● Processing: Construct system and user prompts, call the selected API, and parse the 
+resulting JSON. 
+● Output: Detailed grading JSON containing scores, feedback, strengths, and STAR 
+metrics. 
+● Validation: Verify API key configurations. 
+● Edge Cases: API timeout or rate-limiting falls back to rules-based grading. 
+  
+5. Session History 
+● Purpose: Save, list, open, and delete past reports. 
+● Input: Session details, deletion command. 
+● Processing: Read and write files in the local data/sessions/ directory. 
+● Output: List of saved sessions, full report logs. 
+  
+ 
+  
+15. Non-Functional Requirements 
+● Performance: OpenCV downscaling guarantees > 25 FPS on a quad-core CPU. 
+● Security: Local processing ensures biometric and audio data never leave the machine. 
+● Scalability: Stateless API design supports deployment via Docker. 
+● Availability: High availability; local core services run without internet dependencies. 
+● Reliability: A rules-based fallback system protects against LLM API failures. 
+● Maintainability: Clear module division with custom routers for audio, video, and TTS. 
+● Portability: Code runs on Windows, macOS, and Linux. 
+● Usability: Responsive, dark-themed dashboard built with React. 
+● Accessibility: High contrast text styling. 
+● Compatibility: Supports major browsers (Chrome, Edge, Firefox) using standard Web 
+APIs. 
+  
+ 
+  
+16. System Architecture 
+Component Diagram 
+
+=== PAGE 12 ===
+12 
+ 
+ 
+  
+
+
+=== PAGE 13 ===
+13 
+ 
+Sequence Diagram: Recording and Analysis 
+ 
+  
+Class Diagram: Backend Analysis Layer 
+ 
+  
+Data Flow Diagram (Level 1) 
+
+
+=== PAGE 14 ===
+14 
+ 
+ 
+  
+
+
+=== PAGE 15 ===
+15 
+ 
+ 
+  
+17. Tech Stack 
+  
+Tech
+nolo
+gy 
+Ve
+rsi
+on 
+Purpos
+e 
+Why 
+Selected 
+Alter
+nativ
+es 
+Advanta
+ges 
+Disadva
+ntages 
+Official 
+Website 
+Mo
+dule 
+Pyth
+on 
+3.
+10
++ 
+Core 
+Backen
+d 
+Langua
+ge 
+Excellent 
+ML & 
+CV 
+ecosyste
+m 
+libraries 
+Node.
+js, Go 
+Rich 
+packages
+, quick 
+prototypi
+ng 
+High 
+CPU 
+overhea
+d 
+python.org Core 
+Fast
+API 
+0.
+11
+1.
+0 
+Web 
+Frame
+work 
+API 
+layer 
+Async, 
+automati
+c 
+OpenAPI 
+documen
+tation 
+Flask, 
+Djang
+o 
+Extremel
+y fast 
+execution
+, type 
+safety 
+Small 
+commun
+ity vs 
+Django 
+fastapi.tiangolo
+.com 
+Bac
+kend 
+Reac
+t 
+19
+.2.
+7 
+Fronten
+d 
+Interfac
+e 
+Dynamic 
+DOM, 
+modular 
+compone
+nts 
+Vue, 
+Angul
+ar 
+Compone
+nt 
+reusabilit
+y, quick 
+renders 
+Comple
+x state 
+logic 
+react.dev Fron
+tend 
+Med
+iaPi
+pe 
+0.
+10
+.3
+5 
+Real-
+Time 
+Landm
+ark 
+trackin
+g 
+Fast, 
+CPU-
+friendly 
+landmark
+s 
+YOL
+O, 
+Open
+CV 
+Haar 
+Low 
+latency, 
+runs on 
+CPU 
+Hard to 
+customi
+ze 
+topolog
+y 
+developers.goo
+gle.com/media
+pipe 
+Visi
+on 
+Whi
+sper 
+O
+pe
+n
+AI 
+Local 
+Audio 
+Transcr
+iption 
+High 
+accuracy, 
+multi-
+lingual 
+Googl
+e 
+STT, 
+Deep
+gram 
+Fully 
+offline, 
+zero cost 
+CPU 
+intensiv
+e 
+github.com/op
+enai/whisper 
+Aud
+io 
+Kok
+oro-
+ON
+NX 
+0.
+5.
+0 
+Neural 
+TTS 
+synthes
+is 
+High-
+quality 
+offline 
+speech 
+pyttsx
+3, 
+gTTS 
+Highly 
+natural 
+human 
+voice, 
+local 
+Needs 
+ONNX 
+Runtime 
+setup 
+github.com/the
+wh1teagle/kok
+oro-onnx 
+TTS 
+
+=== PAGE 16 ===
+16 
+ 
+Tech
+nolo
+gy 
+Ve
+rsi
+on 
+Purpos
+e 
+Why 
+Selected 
+Alter
+nativ
+es 
+Advanta
+ges 
+Disadva
+ntages 
+Official 
+Website 
+Mo
+dule 
+Ope
+nCV 
+4.
+9.
+0 
+Image 
+and 
+video 
+decodi
+ng 
+Industry-
+standard 
+frame 
+processin
+g 
+Pillo
+w, 
+PyAV 
+Fast C++ 
+bindings, 
+rich 
+filters 
+Comple
+x API 
+for 
+beginner
+s 
+opencv.org Visi
+on 
+Uvic
+orn 
+0.
+29
+.0 
+ASGI 
+Server 
+High-
+performa
+nce 
+server 
+runner 
+Gunic
+orn, 
+Daph
+ne 
+Supports 
+ASGI 
+standards
+, fast 
+Not 
+fully 
+featured 
+load 
+balancer 
+uvicorn.org Infra
+struc
+ture 
+  
+ 
+  
+18. Project Folder Structure 
+          
+    mockmate/     
+    ├── backend/     
+    │   ├── audio/     
+    │   │   ├── __init__.py     
+    │   │   ├── speech_to_text.py      # Local Whisper transcription 
+pipeline     
+    │   │   └── audio_processing.py    # Wav conversions, volume 
+normalization     
+    │   ├── core/     
+    │   │   ├── __init__.py     
+    │   │   └── config.py              # Environment variables and path 
+settings     
+    │   ├── cv_utils/     
+    │   │   ├── __init__.py     
+    │   │   ├── pipeline.py            # Main MediaPipe computer vision 
+runner     
+    │   │   └── combined_analyzer.py   # Merges video tracking & audio 
+evaluation     
+    │   ├── llm/     
+    │   │   ├── __init__.py     
+    │   │   ├── answer_evaluator.py    # Multi-LLM adapter (OpenAI, 
+Groq, Gemini, etc.)     
+    │   │   └── prompt.py              # System guidelines and user 
+response templates     
+    │   ├── reports/     
+    │   │   ├── __init__.py     
+    │   │   └── report_generator.py    # Generates standard audio 
+feedback scores     
+    │   ├── routers/     
+    │   │   ├── __init__.py     
+    │   │   ├── audio.py               # Audio upload API endpoint     
+    │   │   ├── interview.py           # Session history, questions 
+list manager     
+
+=== PAGE 17 ===
+17 
+ 
+    │   │   ├── tts.py                 # Speak audio generation 
+endpoint     
+    │   │   └── video.py               # Video analysis execution 
+endpoint     
+    │   ├── tts/     
+    │   │   ├── __init__.py     
+    │   │   └── speaker.py             # Kokoro ONNX model synthesis 
+engine     
+    │   └── vision/     
+    │       ├── body/                  # Posture tracking and stability 
+algorithms     
+    │       ├── hands/                 # Hand gesture trackers     
+    │       ├── face/                  # Eye contact, head pose 
+estimation     
+    │       └── overlay.py             # Annotation drawing functions 
+(HUD, grids)     
+    ├── data/                          # Persistent JSON database and 
+reports     
+    │   └── sessions/                  # Stored interview session 
+records     
+    ├── frontend/     
+    │   ├── public/     
+    │   ├── src/     
+    │   │   ├── components/            # UI components (Webcam, Charts, 
+VoiceSelector)     
+    │   │   ├── pages/                 # Layout pages (MockInterview, 
+HistoryPage)     
+    │   │   ├── App.tsx                # Client app routes     
+    │   │   └── index.css              # Frontend styling     
+    │   ├── package.json     
+    │   └── tsconfig.json     
+    ├── models/                        # Local ONNX model weights and 
+landmarker tasks     
+    ├── download_models.py             # Automates downloading of ML 
+model weights     
+    ├── requirements.txt               # Backend dependency package 
+lists     
+    ├── start.ps1                      # Windows PowerShell automation 
+run script     
+    └── start.sh                       # Linux startup script     
+          
+  
+ 
+  
+19. Backend Architecture 
+API Layer 
+FastAPI routes incoming HTTP requests to separate sub-routers (audio.py, video.py, 
+tts.py, interview.py). CORS middleware is registered to allow communication from 
+the frontend. 
+  
+Business Logic 
+
+=== PAGE 18 ===
+18 
+ 
+combined_analyzer.py handles the main analysis workflow. It runs audio and video 
+extraction concurrently, compiles frame timelines, extracts anomaly events (like lost eye 
+contact), and runs the LLM evaluator. 
+  
+Fallback Mechanism 
+If remote LLM APIs are unreachable, answer_evaluator.py runs a rules-based 
+fallback system. This system computes text heuristics (word count, vocabulary variety, 
+structural keyword presence) to generate scores and feedback offline. 
+  
+ 
+  
+20. Frontend Architecture 
+Routing 
+The frontend uses standard React routing to navigate between the setup dashboard, the live 
+interview room, and the history page. 
+  
+Webcam Capture 
+The live interview room uses react-webcam to capture high-definition webcam feeds. 
+Recordings are saved in memory as raw blobs and uploaded to the backend via FormData 
+once the response is complete. 
+  
+State Management 
+React state hooks handle webcam permissions, active video configurations, loaded voices, 
+active questions, and runtime analysis reports. 
+  
+ 
+  
+21. Database Design 
+MockMate AI uses a local, file-based JSON store instead of a SQL database. This choice 
+matches the offline-first design and protects user privacy. 
+  
+Session JSON Schema Example 
+
+=== PAGE 19 ===
+19 
+ 
+          
+    {     
+      "session_id": "8f8c7e6d5c4b3a2a1",     
+      "timestamp": "2026-07-16T14:56:00Z",     
+      "question": "Tell me about a time you resolved a conflict on your 
+team.",     
+      "combined_score": 82,     
+      "video_score": 78,     
+      "audio_score": 85,     
+      "video": {     
+        "scores": {     
+          "overall": 78.0,     
+          "eye_contact": 85,     
+          "posture": 90     
+        },     
+        "timeline": [     
+          {"t": 0.0, "at_camera": true, "posture": "straight", 
+"movement": 0.01},     
+          {"t": 1.0, "at_camera": false, "posture": "slouched", 
+"movement": 0.08}     
+        ],     
+        "events": [     
+          {"type": "eye_off", "start": 1.0, "end": 2.5, "duration": 
+1.5, "label": "Eye contact lost"}     
+        ],     
+        "preview_url": "/api/video/preview/8f8c7e6d5c4b3a2a1.mp4"     
+      },     
+      "audio": {     
+        "transcript": "In my last project, we faced a timeline 
+conflict... I proposed a compromise that satisfied both sides.",     
+        "scores": {     
+          "overall_score": 85,     
+          "clarity": 80,     
+          "grammar": 90     
+        },     
+        "star_analysis": {     
+          "situation": true,     
+          "task": true,     
+          "action": true,     
+          "result": true     
+        }     
+      }     
+    }     
+          
+  
+ 
+  
+22. API Documentation 
+1. Synthesize Text-to-Speech 
+● Endpoint: /api/tts/speak 
+● Method: POST 
+● Headers: Content-Type: application/json 
+
+=== PAGE 20 ===
+20 
+ 
+● Request Body:{ 
+  "text": "What are your strengths?", 
+  "voice": "af_bella" 
+} 
+● Response: Binary stream (WAV audio file) 
+● Status Codes: 200 OK, 400 Bad Request 
+  
+2. Analyze Video Recording 
+● Endpoint: /api/video/analyze 
+● Method: POST 
+● Request Body: Multipart Form-Data containing the video file and the question 
+string. 
+● Response: Combined evaluation JSON. 
+  
+ 
+  
+23. Machine Learning Module 
+ 
+  
+
+
+=== PAGE 21 ===
+21 
+ 
+Whisper ASR Pipeline 
+Audio tracks are processed locally: 
+1. Audio is extracted as a 16kHz mono WAV file via FFmpeg. 
+2. The file is processed by the local Whisper model to output a transcript, vocabulary metrics, 
+and duration logs. 
+  
+MediaPipe Visual Pipeline 
+● Face Landmarker: Computes 468 3D landmarks. 
+● Pose Landmarker: Tracks 33 keypoints to detect body slouching or excessive movement. 
+● Hand Landmarker: Tracks 21 keypoints per hand to monitor gestures. 
+  
+ 
+  
+24. Recommendation System 
+The recommendation engine uses a scoring system that weights visual parameters and verbal 
+parameters. 
+  
+Weights 
+Final Score = (Video Score × 0.4) + (Audio Score × 0.6) 
+  
+STAR Methodology Analysis 
+The evaluator checks speech transcripts for structural components: 
+● Situation: Context-setting keywords ("when I was", "in my last role"). 
+● Task: Statement of responsibility ("my task was", "I was responsible for"). 
+● Action: Direct actions taken ("I implemented", "I designed"). 
+● Result: Measurable outcomes ("we saved 20%", "the result was"). 
+  
+ 
+  
+25. Security 
+1. Local Data Processing: Audio and video analysis are processed locally. Biometric data is 
+not sent to the cloud. 
+
+=== PAGE 22 ===
+22 
+ 
+2. API Key Management: External LLM API keys are loaded from the backend .env file 
+or passed securely through HTTPS requests, preventing key exposure. 
+3. Sandbox Environment: All execution commands and local file paths are sandboxed 
+within the application folder. 
+  
+ 
+  
+26. Docker Deployment 
+MockMate AI can be run in a containerized environment. 
+  
+Dockerfile Example 
+          
+    FROM python:3.10-slim     
+          
+    # Install system dependencies     
+    RUN apt-get update && apt-get install -y \     
+        ffmpeg \     
+        libgl1-mesa-glx \     
+        libglib2.0-0 \     
+        && rm -rf /var/lib/apt/lists/*     
+          
+    WORKDIR /app     
+    COPY requirements.txt .     
+    RUN pip install --no-cache-dir -r requirements.txt     
+          
+    COPY . .     
+    RUN python download_models.py     
+          
+    EXPOSE 8000     
+    CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]     
+          
+  
+ 
+  
+27. User Interface 
+          
+    +-----------------------------------------------------------+     
+    |  MockMate AI             [Dashboard]  [Interview] [History]|     
+    +-----------------------------------------------------------+     
+    |                                                           |     
+    |  [ Live Webcam View ]           Question:                 |     
+    |  +------------------------+     "What are your strengths?"|     
+    |  |                        |                               |     
+    |  |     [O] Recording      |     [Speak Question Voice]    |     
+
+=== PAGE 23 ===
+23 
+ 
+    |  |                        |                               |     
+    |  +------------------------+     [Stop Recording & Analyze]|     
+    |                                                           |     
+    |  Analysis Report:                                         |     
+    |  Overall Score: [ 82/100 ]                                |     
+    |  - Eye Contact: Excellent      - Posture: Stable          |     
+    |                                                           |     
+    +-----------------------------------------------------------+     
+          
+  
+Components 
+● Webcam Interface: Renders the live recording feed with a countdown timer. 
+● Timeline Graph: Displays gaze direction, head pose yaw, and hand movement bursts over 
+time. 
+● Feedback Accordion: Breaks down recommendations into Strengths, Areas of 
+Improvement, and Next Steps. 
+  
+ 
+  
+28. Complete User Workflow 
+1. Configure Settings: Select the target voice (e.g., af_bella) and the LLM provider (e.g., 
+Gemini). 
+2. Launch Room: The system selects the first question and speaks it using the local TTS 
+engine. 
+3. Record Response: The user records their answer. The webcam captures facial coordinates 
+and body posture. 
+4. Processing: The backend transcribes the audio and extracts visual features. 
+5. View Dashboard: The frontend displays the combined report and visual charts. 
+  
+ 
+  
+29. Admin Workflow 
+● Configure API Keys: Add or update keys in the .env configuration file. 
+● Update Question Banks: Upload custom TXT files to define target interview questions. 
+● Model Maintenance: Run the downloader script to update local models. 
+  
+ 
+
+=== PAGE 24 ===
+24 
+ 
+  
+30. Testing 
+Test Cases 
+  
+Test ID Module Input Expected Output Status 
+TC-01 TTS "Hello" text Audio stream buffer 
+(WAV) 
+Passed 
+TC-02 Vision 10-second video Gaze & posture coordinate 
+arrays 
+Passed 
+TC-03 LLM Text transcript Parsed JSON scoring 
+template 
+Passed 
+  
+ 
+  
+31. Performance Analysis 
+● MediaPipe FPS: Averages 28 FPS on an Intel Core i7 CPU. Downscaling frames to 
+480px reduces CPU overhead by 60%. 
+● Whisper Latency: transcribing a 30-second audio clip takes approximately 2.5 
+seconds using the local whisper-tiny model. 
+  
+ 
+  
+32. Results 
+The application delivers granular, multi-stage reports. The visual charts map physical patterns 
+over the course of the recording, identifying exactly when the user lost eye contact or made 
+excessive hand movements. 
+  
+ 
+  
+33. Advantages 
+1. Offline Privacy: Biometric records remain on the local machine. 
+
+=== PAGE 25 ===
+25 
+ 
+2. High-Quality Speech: Uses Kokoro ONNX neural speech synthesis rather than generic 
+browser voices. 
+3. No Database Dependencies: Simplifies deployment and backup processes. 
+  
+ 
+  
+34. Limitations 
+1. Hardware Dependent: Local transcription speed depends on CPU performance. 
+2. Fixed Cameras: Side-facing webcams can skew posture scores, requiring the user to face 
+the camera directly. 
+  
+ 
+  
+35. Future Scope 
+1. Multi-modal emotion detection. 
+2. Support for local Whisper models of different sizes (e.g., medium/large). 
+3. Integration with candidate resumes to generate personalized questions. 
+4. Real-time visual telemetry overlay during recording. 
+5. 3D skeletal posture tracking. 
+6. Support for local LLM processing via LlamaEdge. 
+7. Automated resume analysis. 
+8. Interactive follow-up questions based on the candidate's answers. 
+9. Support for multiple languages. 
+10. System installer for offline distribution. 
+11. Chrome Extension for quick-launch mock interviews. 
+12. Integration with IDEs for software engineer mock interviews. 
+13. Adaptive difficulty leveling. 
+14. Custom interview paths (e.g., FAANG, consulting, startups). 
+15. Support for team/peer mock interviews. 
+16. Automatic filler-word detection ("um", "ah", "like"). 
+17. Eye blink rate tracking. 
+18. Gamified achievement rewards. 
+19. Visual highlight reels of the user's best and worst moments. 
+20. Automated voice speed tracking (WPM). 
+21. Real-time screen sharing analysis. 
+
+=== PAGE 26 ===
+26 
+ 
+22. Auto-generation of customizable slides for review. 
+23. Dynamic audio pitch analysis. 
+24. Advanced dark-mode themes. 
+25. Integration with calendar apps to schedule mock interviews. 
+26. Automatic vocabulary variety suggestions. 
+27. Customizable grading rules. 
+28. Integration with local speech models. 
+29. Advanced security controls. 
+30. Mobile app support. 
+  
+ 
+  
+36. Project Timeline 
+ 
+  
+ 
+  
+37. Cost Analysis 
+Running MockMate AI locally offers significant cost advantages: 
+  
+Service / Cost Cloud Architecture 
+(Annual) 
+**MockMate AI (Annual)** 
+Video Cloud Hosting $120.00 $0.00 (Local storage) 
+Whisper API Calls $75.00 $0.00 (Local inference) 
+TTS API Calls $90.00 $0.00 (Kokoro ONNX) 
+LLM Evaluation $15.00 (GPT-4o-mini) $0.00 (with local Ollama) 
+Total $300.00 0.00 −15.00 (depending on 
+LLM API) 
+  
+
+
+=== PAGE 27 ===
+27 
+ 
+ 
+  
+38. Risk Analysis 
+● Heavy Local Resource Usage: Running local ML models can saturate system memory. 
+○ Mitigation: Limit the transcription queue length and downscale video inputs. 
+● API Disruption: Changes to external LLM API structures can break the evaluation parser. 
+○ Mitigation: Fall back to the rules-based parser if API parsing fails. 
+  
+ 
+  
+39. Lessons Learned 
+● Running local ONNX models provides high performance on consumer-grade CPUs when 
+optimized. 
+● Decoupling the frontend and backend simplifies development and enables modular 
+components. 
+● Storing sessions in simple JSON files is a reliable, lightweight alternative to structured 
+databases. 
+  
+ 
+  
+40. Conclusion 
+MockMate AI demonstrates the feasibility of building a privacy-respecting, high-
+performance mock interview analyzer. By combining local neural Text-to-Speech, local 
+speech transcription, and multi-stage computer vision models, it provides a cost-effective, 
+comprehensive training tool for candidates. 
+  
+ 
+  
+41. References 
+1. MediaPipe: Google developers landmark tracking guide. 
+developers.google.com/mediapipe 
+2. Kokoro ONNX Project: Neural speech synthesis repositories. 
+github.com/thewh1teagle/kokoro-onnx 
+3. OpenAI Whisper: Speech transcription framework models. github.com/openai/whisper 
+
+=== PAGE 28 ===
+28 
+ 
+4. FastAPI Web Framework: API development guidelines. fastapi.tiangolo.com 
+  
+ 
+  
+42. Appendix 
+Installation Guide 
+1. Clone the repository:git clone <repo_url> 
+cd mockmate 
+2. Run the installation script: 
+○ On Windows (PowerShell):.\start.ps1 
+○ On Linux/macOS:chmod +x start.sh 
+./start.sh 
+  
+FAQ 
+● Why is my camera not loading? Check webcam permissions in your browser and ensure 
+no other application is using the camera. 
+● Can I run this offline? Yes, by selecting Ollama as the active LLM provider. 
+
